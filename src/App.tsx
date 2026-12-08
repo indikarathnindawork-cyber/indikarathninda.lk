@@ -802,48 +802,75 @@ export default function App() {
     e.preventDefault();
     const w = canvasRef.current?.width || 500;
     const h = canvasRef.current?.height || 500;
+    const normalizedEmail = email.trim().toLowerCase();
 
     setStatusAlert({ show: true, isSuccess: true, text: "AUTHENTICATING...", emoji: "⏳" });
 
-    let authError = null;
-    let authUser = null;
+    try {
+      if (isSignUp) {
+        const { data, error } = await supabase.auth.signUp({
+          email: normalizedEmail,
+          password,
+          options: {
+            data: {
+              full_name: fullName.trim(),
+              whatsapp_number: whatsappNumber.trim(),
+            },
+            emailRedirectTo: window.location.origin,
+          },
+        });
 
-    if (isSignUp) {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: fullName,
-            whatsapp_number: whatsappNumber,
-          }
+        if (error) throw error;
+
+        // Supabase may create the account but withhold a session until
+        // the user confirms their email. Do not route them into the portal.
+        if (data.user && !data.session) {
+          setStatusAlert({
+            show: true,
+            isSuccess: true,
+            text: "ACCOUNT CREATED. PLEASE CHECK YOUR EMAIL AND VERIFY YOUR ADDRESS BEFORE LOGGING IN.",
+            emoji: "📩",
+          });
+          setIsSignUp(false);
+          return;
         }
-      });
-      authError = error;
-      authUser = data.user;
-    } else {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      authError = error;
-      authUser = data.user;
-    }
 
-    if (!authError && authUser) {
-      setCurrentUser(authUser);
-      // Success Scenario
+        if (!data.user || !data.session) {
+          throw new Error("Registration did not create an active session. Please try again or contact the site administrator.");
+        }
+
+        setCurrentUser(data.user);
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: normalizedEmail,
+          password,
+        });
+
+        if (error) throw error;
+        if (!data.user || !data.session) {
+          throw new Error("Sign-in did not return an active session. Please try again.");
+        }
+
+        setCurrentUser(data.user);
+      }
+
+      const { data: { user: authenticatedUser }, error: sessionError } = await supabase.auth.getUser();
+      if (sessionError) throw sessionError;
+      if (!authenticatedUser) {
+        throw new Error("Your session could not be verified. Please sign in again.");
+      }
+
+      setCurrentUser(authenticatedUser);
       setReactionImage("https://raw.githubusercontent.com/dulajbandara28-sketch/Rajans-Media-unit/main/correct%20password.png");
       setStatusAlert({
         show: true,
         isSuccess: true,
-        text: isSignUp ? "SIGNUP COMPLETE. VERIFYING ROLE..." : "COSMIC SECURITY VERIFIED. CONNECTING MATH MODULES...",
-        emoji: "⚡"
+        text: "AUTHENTICATION SUCCESSFUL. CONNECTING YOUR ACCOUNT...",
+        emoji: "⚡",
       });
 
       playRetroSound("login");
 
-      // Sequential popping comic bursts in canvas split section
       if (triggerInteractionExplosionRef.current) {
         const expl = triggerInteractionExplosionRef.current;
         setTimeout(() => expl(w / 2, h / 2, "Maths with Indika"), 100);
@@ -851,41 +878,45 @@ export default function App() {
         setTimeout(() => expl(w * 0.7, h * 0.6, "SOLVED!"), 500);
       }
 
-      // Transition to selection page after successful login
+      // Check admin access without blocking normal student sign-in if the
+      // admins table has no matching row or is temporarily unavailable.
       setTimeout(async () => {
         setBlackoutActive(true);
-        
-        // Role Verification Routing
-        const { data: adminData } = await supabase
-          .from('admins')
-          .select('id')
-          .eq('id', authUser.id)
-          .single();
+        try {
+          const { data: adminData } = await supabase
+            .from("admins")
+            .select("id")
+            .eq("id", authenticatedUser.id)
+            .maybeSingle();
 
-        setTimeout(() => {
-          if (adminData) {
-            setIsAdmin(true);
-            setPhase("admin");
-          } else {
-            setPhase("selection");
-          }
+          if (adminData) setIsAdmin(true);
+          else setIsAdmin(false);
+
+          setPhase(adminData ? "admin" : "selection");
+        } catch (roleError) {
+          console.error("Role lookup failed:", roleError);
+          setIsAdmin(false);
+          setPhase("selection");
+        } finally {
           setBlackoutActive(false);
-        }, 1200);
-      }, 5000);
+        }
+      }, 1200);
+    } catch (error: unknown) {
+      const message = error instanceof Error
+        ? error.message
+        : "An unexpected authentication error occurred.";
 
-    } else {
-      // Failure Scenario
+      console.error("Authentication failed:", error);
       setReactionImage("https://raw.githubusercontent.com/dulajbandara28-sketch/Rajans-Media-unit/main/Wrong%20password.png");
       setStatusAlert({
         show: true,
         isSuccess: false,
-        text: authError?.message?.toUpperCase() || "COSMIC ACCESS DENIED. WRONG PASSKEY DETECTED!",
-        emoji: "⚠️"
+        text: message.toUpperCase(),
+        emoji: "⚠️",
       });
 
       playRetroSound("fail");
 
-      // Screen shaking & fail comic-pop label
       if (canvasStateRef.current) {
         canvasStateRef.current.shaking = true;
         canvasStateRef.current.shakeTimer = 24;
@@ -895,11 +926,12 @@ export default function App() {
         triggerInteractionExplosionRef.current(w / 2, h / 2, "TRY AGAIN!");
       }
 
-      // Reset feedback status block back after 4.5 seconds
       setTimeout(() => {
-        setStatusAlert((prev) => (prev.text.includes("DENIED") ? { ...prev, show: false } : prev));
+        setStatusAlert((prev) => (
+          prev.isSuccess ? prev : { ...prev, show: false }
+        ));
         setReactionImage("https://raw.githubusercontent.com/dulajbandara28-sketch/Rajans-Media-unit/main/Static.png");
-      }, 4500);
+      }, 6000);
     }
   };
 
