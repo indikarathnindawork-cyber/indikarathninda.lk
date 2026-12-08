@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Activity, ArrowUpRight, BookOpen, Check, CheckCircle2, Clock3, Eye,
+  Activity, ArrowUpRight, BookOpen, Check, CheckCircle2, Clock3,
   LayoutDashboard, LogOut, Pencil, Play, PlayCircle, Plus, RefreshCw,
-  Search, ShieldCheck, Trash2, Users, Video, X, LockKeyhole, ExternalLink
+  Search, ShieldCheck, Trash2, Users, Video, X, LockKeyhole
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
