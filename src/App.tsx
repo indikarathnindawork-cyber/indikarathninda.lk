@@ -469,7 +469,7 @@ export default function App() {
       lightning: "#ffffff",
       palette: ["#ffeb3b", "#f44336", "#ff5722", "#ff9800"],
       words: [
-        "Maths with Indika",
+        "Your learning session",
         "Calculus System",
         "∫ f(x) dx",
         "E = mc²",
@@ -1590,9 +1590,9 @@ export default function App() {
           PHASE 2.5: COMBINED MATHEMATICS PREMIUM VIDEO SELECTION LOBBY
           ======================================================================= */}
       {phase === "selection" && (
-        <div className={`min-h-screen relative flex flex-col justify-between py-10 px-4 md:px-12 font-sans overflow-hidden transition-all duration-300 ${
+        <div className={`student-hub min-h-screen relative flex flex-col justify-between py-10 px-4 md:px-12 font-sans overflow-hidden transition-all duration-300 ${
           isDarkTheme ? "phase-dashboard-theme text-white bg-[#0a0a0f]" : "bg-[#fbfaf8] text-slate-800"
-        }`}>
+       }`}>
           
           {/* Animated Ambient Backdrop Orbs */}
           {isDarkTheme && (
@@ -1611,17 +1611,17 @@ export default function App() {
                 <div className="flex items-center gap-2 mb-1">
                   <span className="inline-block w-2.5 h-2.5 bg-orange-400 animate-pulse rounded-full" />
                   <span className="text-[10px] uppercase tracking-[0.3em] text-orange-400 font-bold">
-                    Interactive Video Lobby
+                    YOUR LEARNING SPACE
                   </span>
                 </div>
                 <h1 className={`text-3xl md:text-4xl font-serif italic tracking-tight leading-none font-bold ${isDarkTheme ? "text-white" : "text-slate-900"}`}>
-                  Select Revision Session
+                  Learn at your own pace.
                   <span className={`text-xs uppercase font-sans tracking-[0.2em] ml-4 font-normal ${isDarkTheme ? "text-slate-400" : "text-slate-500"}`}>
-                    _ 2027 A/L MATHS LOBBY
+                    _ STUDENT LIBRARY
                   </span>
                 </h1>
                 <p className={`text-xs mt-2 italic font-serif ${isDarkTheme ? "text-slate-400" : "text-slate-600"}`}>
-                  Access comprehensive model paper analyses prepared specifically for Advanced Level classrooms.
+                  Your mathematics library — lessons, walkthroughs and paper solutions, all in one place.
                 </p>
               </div>
 
@@ -1655,16 +1655,16 @@ export default function App() {
             </header>
 
             {/* Subtitle / Lobby Intro Panel */}
-            <div className="glass-panel-dark p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden group">
+            <div className="student-hero glass-panel-dark p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden group">
               <div 
                 className="absolute inset-0 bg-cover bg-center opacity-25 filter grayscale-[100%] brightness-[0.4] group-hover:grayscale-[0%] group-hover:brightness-[0.65] group-hover:opacity-45 transition-all duration-[750ms] ease-out pointer-events-none" 
                 style={{ backgroundImage: `url('https://raw.githubusercontent.com/dulajbandara28-sketch/Rajans-Media-unit/main/Static.png')` }} 
               />
               <div className="card-orb-amber" style={{ top: "-40px", right: "-40px", width: "150px", height: "150px" }} />
               <div className="relative z-10">
-                <h2 className="text-xl font-serif text-white font-bold tracking-tight">Combined Mathematics Video Platform</h2>
+                <h2 className="text-xl font-serif text-white font-bold tracking-tight">The Maths Studio</h2>
                 <p className="text-xs text-slate-200 mt-1 max-w-2xl font-serif italic">
-                  Prepare for your examinations with real-time video lectures, structural paper solutions, and live doubts clearing. Hover over active sessions to display core syllabus targets.
+                  A focused space for deep learning. Pick up where you left off, explore a topic, or replay a complete paper walkthrough.
                 </p>
               </div>
               <div className="flex items-center gap-2 relative z-10">
@@ -1703,7 +1703,7 @@ export default function App() {
                         triggerToast(`🔒 ${vid.title} is Coming Soon!`);
                       }
                     }}
-                    className={`p-6 flex flex-col justify-between cursor-pointer transition-all duration-300 relative overflow-hidden group min-h-[350px] border ${
+                    className={`student-course-card p-6 flex flex-col justify-between cursor-pointer transition-all duration-300 relative overflow-hidden group min-h-[350px] border ${
                       isDarkTheme 
                         ? (isLocked 
                             ? "border-white/5 bg-slate-950/20 opacity-60 hover:opacity-85" 
@@ -1850,7 +1850,7 @@ export default function App() {
                 <div className="flex items-center gap-2 mb-1">
                   <span className="inline-block w-2.5 h-2.5 bg-orange-400 animate-ping rounded-full" />
                   <span className="text-[10px] uppercase tracking-[0.3em] text-orange-400 font-semibold">
-                    Combined Mathematics Revision
+                    NOW PLAYING · COMBINED MATHEMATICS
                   </span>
                 </div>
                 <h1 className={`text-3xl md:text-4xl font-serif italic tracking-tight leading-none font-bold ${isDarkTheme ? "text-white" : "text-slate-900"}`}>
