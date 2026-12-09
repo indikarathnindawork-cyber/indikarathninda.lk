@@ -1838,7 +1838,7 @@ export default function App() {
           PHASE 3: HIGH-POLISH COMBINED MATHS WORKSPACE DASHBOARD
           ======================================================================= */}
       {phase === "dashboard" && (
-        <div className={`min-h-screen relative flex flex-col justify-between py-10 px-4 md:px-12 font-sans overflow-hidden transition-all duration-300 ${
+        <div className={`student-watch min-h-screen relative flex flex-col justify-between py-10 px-4 md:px-12 font-sans overflow-hidden transition-all duration-300 ${
           isDarkTheme ? "phase-dashboard-theme text-white bg-[#0a0a0f]" : "bg-[#fbfaf8] text-slate-800"
         }`}>
           
