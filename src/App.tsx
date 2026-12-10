@@ -192,7 +192,8 @@ export default function App() {
             badge: enrolledIds.has(c.id) ? "Active feed" : "Upcoming",
             topics: c.topics || ["Maths"],
             description: c.description || "Interactive learning module.",
-            video_id: c.video_id
+            video_id: c.video_id,
+            pdf_url: c.pdf_url || null
           }));
           setRevisionVideos(formatted);
         }
@@ -1790,6 +1791,20 @@ export default function App() {
                           </div>
                           <Lock className="h-3.5 w-3.5 text-slate-550" />
                         </div>
+                      )}
+
+                      {vid.pdf_url && (
+                        <a
+                          href={vid.pdf_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(event) => event.stopPropagation()}
+                          className={`relative z-30 inline-flex w-fit items-center gap-2 rounded-full border px-3.5 py-2 text-[10px] font-bold tracking-wide transition hover:-translate-y-0.5 ${isDarkTheme ? "border-white/10 bg-white/[0.06] text-slate-100 hover:border-orange-400/50 hover:bg-orange-500/10" : "border-slate-200 bg-white text-slate-700 hover:border-orange-300"}`}
+                        >
+                          <FileText className="h-3.5 w-3.5 text-orange-400" />
+                          OPEN LESSON PDF
+                          <ExternalLink className="h-3 w-3 opacity-60" />
+                        </a>
                       )}
 
                       {/* Bottom duration & interactive trigger row */}
