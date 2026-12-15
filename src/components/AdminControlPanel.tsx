@@ -14,7 +14,7 @@ type Course = {
   duration?: string;
   description?: string;
   video_id?: string | null;
-  pdf_url?: string | null;
+  pdf_url?: string | null;\n  resource_type?: string | null;\n  resource_url?: string | null;
   topics?: string[] | string | null;
 };
 type Student = {
@@ -70,7 +70,7 @@ export default function AdminControlPanel({
   const [editingCourseId, setEditingCourseId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState({
-    title: '', sub: '', duration: '', description: '', video_id: '', pdf_url: '', topics: ''
+    title: '', sub: '', duration: '', description: '', video_id: '', pdf_url: '', resource_type: 'video', resource_url: '', topics: ''
   });
 
   const loadData = useCallback(async (quiet = false) => {
@@ -101,6 +101,14 @@ export default function AdminControlPanel({
   const enrolledCount = useMemo(() => new Set(enrollments.map(item => item.student_id)).size, [enrollments]);
   const videosCount = useMemo(() => courses.filter(course => Boolean(course.video_id?.trim())).length, [courses]);
 
+  const updateExamYear = async (studentId: string, examYear: "2027" | "2028") => {
+    setError("");
+    const { error: updateError } = await supabase.from("students").update({ exam_year: examYear }).eq("id", studentId);
+    if (updateError) { setError(updateError.message); return; }
+    setStudents(current => current.map(student => student.id === studentId ? { ...student, exam_year: examYear } : student));
+    setNotice("Student examination year updated.");
+  };
+
   const toggleEnrollment = async (studentId: string, courseId: number) => {
     setNotice('');
     const exists = enrollments.some(item => item.student_id === studentId && item.course_id === courseId);
@@ -123,7 +131,7 @@ export default function AdminControlPanel({
   const resetForm = () => {
     setIsEditingCourse(false);
     setEditingCourseId(null);
-    setFormData({ title: '', sub: '', duration: '', description: '', video_id: '', pdf_url: '', topics: '' });
+    setFormData({ title: '', sub: '', duration: '', description: '', video_id: '', pdf_url: '', resource_type: 'video', resource_url: '', topics: '' });
   };
 
   const editCourse = (course: Course) => {
@@ -271,8 +279,8 @@ export default function AdminControlPanel({
               <div><h2 className="text-[15px] font-semibold">Student directory</h2><p className="mt-1 text-[11px] text-slate-400">{students.length} student profiles</p></div>
               <div className="relative w-full sm:w-72"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search students…" className="w-full rounded-full border border-slate-200 bg-[#f8f8fa] py-2.5 pl-9 pr-4 text-[12px] outline-none transition focus:border-slate-400" /></div>
             </div>
-            <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left">
-              <thead><tr className="bg-[#fafafa] text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400"><th className="px-5 py-3">Student</th><th className="px-4 py-3">Contact</th><th className="px-4 py-3">Course access</th><th className="px-4 py-3">Revision 1 EV access</th><th className="px-4 py-3 text-right">Action</th></tr></thead>
+            <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-left">
+              <thead><tr className="bg-[#fafafa] text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400"><th className="px-5 py-3">Student</th><th className="px-4 py-3">Contact</th><th className="px-4 py-3">A/L year</th><th className="px-4 py-3">Course access</th><th className="px-4 py-3">Revision 1 EV access</th><th className="px-4 py-3 text-right">Action</th></tr></thead>
               <tbody>{filteredStudents.map(student => {
                 const studentEnrollments = enrollments.filter(item => item.student_id === student.id);
                 return <tr key={student.id} className="border-t border-slate-100 align-top hover:bg-slate-50/70">
@@ -315,7 +323,8 @@ export default function AdminControlPanel({
             <section className="rounded-[22px] border border-black/[0.05] bg-white p-5 shadow-sm">
               <div className="mb-5 flex items-center justify-between"><div><h2 className="text-[15px] font-semibold">{isEditingCourse ? 'Edit course' : 'Create a course'}</h2><p className="mt-1 text-[11px] text-slate-400">Course details and video source</p></div>{isEditingCourse && <button onClick={resetForm} className="rounded-full p-2 text-slate-400 hover:bg-slate-100" title="Cancel editing"><X size={15} /></button>}</div>
               <form onSubmit={handleCourseSubmit} className="space-y-3.5">
-                {([{key:'title',label:'Course title',placeholder:'Revision 1 Video Box',required:true},{key:'sub',label:'Subtitle',placeholder:'Model Paper 01 Review',required:true},{key:'duration',label:'Duration',placeholder:'1h 45m',required:true},{key:'video_id',label:'Video URL or ID',placeholder:'Paste a video URL or video ID',required:false},{key:'pdf_url',label:'PDF link · GitHub or direct URL',placeholder:'Paste GitHub PDF link or raw PDF URL',required:false},{key:'topics',label:'Topics · comma separated',placeholder:'Algebra, Calculus, Trigonometry',required:true}] as const).map(field => <label key={field.key} className="block"><span className="mb-1.5 block text-[11px] font-medium text-slate-500">{field.label}</span><input required={field.required} value={formData[field.key]} onChange={event => setFormData(current => ({...current, [field.key]: event.target.value}))} placeholder={field.placeholder} className="w-full rounded-xl border border-slate-200 bg-[#fafafa] px-3.5 py-3 text-[12px] outline-none transition placeholder:text-slate-300 focus:border-slate-400 focus:bg-white" /></label>)}
+                {([{key:'title',label:'Course title',placeholder:'Revision 1 Video Box',required:true},{key:'sub',label:'Subtitle',placeholder:'Model Paper 01 Review',required:true},{key:'duration',label:'Duration',placeholder:'1h 45m',required:true},{key:'video_id',label:'Video URL or ID',placeholder:'Paste a video URL or video ID',required:false},{key:'pdf_url',label:'PDF link · GitHub or direct URL',placeholder:'Paste GitHub PDF link or raw PDF URL',required:false},{key:'resource_url',label:'Additional resource URL · GitHub or hosted link',placeholder:'Paste a PDF, video, image or learning link',required:false},{key:'topics',label:'Topics · comma separated',placeholder:'Algebra, Calculus, Trigonometry',required:true}] as const).map(field => <label key={field.key} className="block"><span className="mb-1.5 block text-[11px] font-medium text-slate-500">{field.label}</span><input required={field.required} value={formData[field.key]} onChange={event => setFormData(current => ({...current, [field.key]: event.target.value}))} placeholder={field.placeholder} className="w-full rounded-xl border border-slate-200 bg-[#fafafa] px-3.5 py-3 text-[12px] outline-none transition placeholder:text-slate-300 focus:border-slate-400 focus:bg-white" /></label>)}
+                <label className="block"><span className="mb-1.5 block text-[11px] font-medium text-slate-500">Resource type</span><select value={formData.resource_type} onChange={event => setFormData(current => ({...current, resource_type: event.target.value}))} className="w-full rounded-xl border border-slate-200 bg-[#fafafa] px-3.5 py-3 text-[12px] outline-none focus:border-slate-400"><option value="video">Video</option><option value="pdf">PDF / document</option><option value="image">Image</option><option value="link">External learning link</option></select></label>
                 <label className="block"><span className="mb-1.5 block text-[11px] font-medium text-slate-500">Description</span><textarea required rows={4} value={formData.description} onChange={event => setFormData(current => ({...current, description: event.target.value}))} placeholder="Describe this lesson…" className="w-full resize-y rounded-xl border border-slate-200 bg-[#fafafa] px-3.5 py-3 text-[12px] outline-none transition placeholder:text-slate-300 focus:border-slate-400 focus:bg-white" /></label>
                 <button type="submit" disabled={saving} className="w-full rounded-full bg-[#1d1d1f] py-3 text-[12px] font-semibold text-white transition hover:bg-black disabled:opacity-50">{saving ? 'Saving…' : isEditingCourse ? 'Save changes' : 'Create course'}</button>
               </form>

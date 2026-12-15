@@ -132,6 +132,7 @@ export default function App() {
   const [isSignUp, setIsSignUp] = useState<boolean>(false);
   const [fullName, setFullName] = useState<string>("");
   const [whatsappNumber, setWhatsappNumber] = useState<string>("");
+  const [examYear, setExamYear] = useState<"2027" | "2028">("2028");
   const [statusAlert, setStatusAlert] = useState<{
     show: boolean;
     isSuccess: boolean;
@@ -188,8 +189,8 @@ export default function App() {
             title: c.title || `Revision ${c.id} Box`,
             sub: c.sub || "Video Module",
             duration: c.duration || "1h 45m",
-            isLocked: !enrolledIds.has(c.id),
-            badge: enrolledIds.has(c.id) ? "Active feed" : "Upcoming",
+            isLocked: !isAdmin && !enrolledIds.has(c.id),
+            badge: isAdmin || enrolledIds.has(c.id) ? "Active feed" : "Upcoming",
             topics: c.topics || ["Maths"],
             description: c.description || "Interactive learning module.",
             video_id: c.video_id,
@@ -200,7 +201,7 @@ export default function App() {
       };
       loadCourses();
     }
-  }, [phase, currentUser]);
+  }, [phase, currentUser, isAdmin]);
 
   // Sync videoRef to the correct video element based on screen size
   useEffect(() => {
@@ -816,6 +817,7 @@ export default function App() {
             data: {
               full_name: fullName.trim(),
               whatsapp_number: whatsappNumber.trim(),
+              exam_year: examYear,
             },
             emailRedirectTo: window.location.origin,
           },
@@ -1473,6 +1475,16 @@ export default function App() {
                       placeholder="+94 7X XXX XXXX"
                       className="comic-input-bold w-full"
                     />
+                  </div>
+                )}
+
+                {isSignUp && (
+                  <div>
+                    <label className="block text-xs font-black text-black uppercase tracking-wider mb-2 mt-4">A/L EXAMINATION YEAR</label>
+                    <select value={examYear} onChange={(e) => setExamYear(e.target.value as "2027" | "2028")} className="comic-input-bold w-full" required>
+                      <option value="2027">2027 A/L</option>
+                      <option value="2028">2028 A/L</option>
+                    </select>
                   </div>
                 )}
 
