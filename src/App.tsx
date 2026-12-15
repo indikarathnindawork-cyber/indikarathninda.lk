@@ -110,7 +110,7 @@ const REVISION_VIDEOS = [
 export default function App() {
   // Global States
   const [currentUser, setCurrentUser] = useState<any>(null);
-  const [revisionVideos, setRevisionVideos] = useState<any[]>(REVISION_VIDEOS);
+  const [revisionVideos, setRevisionVideos] = useState<any[]>([]);
   const [phase, setPhase] = useState<Phase>("loading");
   const [hoveredVideo, setHoveredVideo] = useState<number | null>(null);
   const [isDarkTheme, setIsDarkTheme] = useState<boolean>(true);
