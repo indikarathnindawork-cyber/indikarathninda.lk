@@ -70,7 +70,7 @@ export default function AdminControlPanel({
   const [editingCourseId, setEditingCourseId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState({
-    title: '', sub: '', duration: '', description: '', video_id: '', pdf_url: '', topics: ''
+    title: '', sub: '', duration: '', description: '', video_id: '', pdf_url: '', resource_type: 'video', resource_url: '', topics: ''
   });
 
   const loadData = useCallback(async (quiet = false) => {
@@ -101,6 +101,14 @@ export default function AdminControlPanel({
   const enrolledCount = useMemo(() => new Set(enrollments.map(item => item.student_id)).size, [enrollments]);
   const videosCount = useMemo(() => courses.filter(course => Boolean(course.video_id?.trim())).length, [courses]);
 
+  const updateExamYear = async (studentId: string, examYear: "2027" | "2028") => {
+    setError("");
+    const { error: updateError } = await supabase.from("students").update({ exam_year: examYear }).eq("id", studentId);
+    if (updateError) { setError(updateError.message); return; }
+    setStudents(current => current.map(student => student.id === studentId ? { ...student, exam_year: examYear } : student));
+    setNotice("Student examination year updated.");
+  };
+
   const toggleEnrollment = async (studentId: string, courseId: number) => {
     setNotice('');
     const exists = enrollments.some(item => item.student_id === studentId && item.course_id === courseId);
@@ -123,7 +131,7 @@ export default function AdminControlPanel({
   const resetForm = () => {
     setIsEditingCourse(false);
     setEditingCourseId(null);
-    setFormData({ title: '', sub: '', duration: '', description: '', video_id: '', pdf_url: '', topics: '' });
+    setFormData({ title: '', sub: '', duration: '', description: '', video_id: '', pdf_url: '', resource_type: 'video', resource_url: '', topics: '' });
   };
 
   const editCourse = (course: Course) => {
@@ -271,8 +279,8 @@ export default function AdminControlPanel({
               <div><h2 className="text-[15px] font-semibold">Student directory</h2><p className="mt-1 text-[11px] text-slate-400">{students.length} student profiles</p></div>
               <div className="relative w-full sm:w-72"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Search students…" className="w-full rounded-full border border-slate-200 bg-[#f8f8fa] py-2.5 pl-9 pr-4 text-[12px] outline-none transition focus:border-slate-400" /></div>
             </div>
-            <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-left">
-              <thead><tr className="bg-[#fafafa] text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400"><th className="px-5 py-3">Student</th><th className="px-4 py-3">Contact</th><th className="px-4 py-3">Course access</th><th className="px-4 py-3">Revision 1 EV access</th><th className="px-4 py-3 text-right">Action</th></tr></thead>
+            <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-left">
+              <thead><tr className="bg-[#fafafa] text-[10px] font-semibold uppercase tracking-[0.1em] text-slate-400"><th className="px-5 py-3">Student</th><th className="px-4 py-3">Contact</th><th className="px-4 py-3">A/L year</th><th className="px-4 py-3">Course access</th><th className="px-4 py-3">Revision 1 EV access</th><th className="px-4 py-3 text-right">Action</th></tr></thead>
               <tbody>{filteredStudents.map(student => {
                 const studentEnrollments = enrollments.filter(item => item.student_id === student.id);
                 return <tr key={student.id} className="border-t border-slate-100 align-top hover:bg-slate-50/70">
