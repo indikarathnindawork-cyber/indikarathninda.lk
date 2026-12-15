@@ -189,8 +189,8 @@ export default function App() {
             title: c.title || `Revision ${c.id} Box`,
             sub: c.sub || "Video Module",
             duration: c.duration || "1h 45m",
-            isLocked: !enrolledIds.has(c.id),
-            badge: enrolledIds.has(c.id) ? "Active feed" : "Upcoming",
+            isLocked: !isAdmin && !enrolledIds.has(c.id),
+            badge: isAdmin || enrolledIds.has(c.id) ? "Active feed" : "Upcoming",
             topics: c.topics || ["Maths"],
             description: c.description || "Interactive learning module.",
             video_id: c.video_id,
@@ -201,7 +201,7 @@ export default function App() {
       };
       loadCourses();
     }
-  }, [phase, currentUser]);
+  }, [phase, currentUser, isAdmin]);
 
   // Sync videoRef to the correct video element based on screen size
   useEffect(() => {
