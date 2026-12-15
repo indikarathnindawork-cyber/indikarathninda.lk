@@ -1613,18 +1613,6 @@ export default function App() {
         />
       )}
 
-div>
-      )}
-
-      {phase === "lab" && (
-        <AnimatedSubsLabs 
-          onBack={() => {
-            playRetroSound("pop");
-            setPhase("dashboard");
-          }} 
-          playAudio={playRetroSound} 
-        />
-      )}
 
       {/* Floating alert toast notifications - styled to glass aesthetic */}
       <div 
