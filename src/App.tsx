@@ -29,9 +29,7 @@ import {
 } from "lucide-react";
 
 import ThemeToggle from "./components/theme";
-import PhoneCodeThrouver from "./components/phonecodethrouver";
 import SecurityPlus from "./components/Security+";
-import AnimatedSubsLabs from "./components/animatedsubslabs";
 import { TiltCard, HapticAppleButton, triggerHaptic } from "./components/ThreeDHaptic";
 import AdminControlPanel from "./components/AdminControlPanel";
 import StudentFinderOS from "./components/StudentFinderOS";
@@ -48,64 +46,6 @@ interface LightningBolt {
   life: number;
   seed: number;
 }
-
-const REVISION_VIDEOS = [
-  {
-    id: 1,
-    title: "Revision 1 Video Box",
-    sub: "Model Paper 01 Review",
-    duration: "1h 45m",
-    isLocked: false,
-    badge: "Active feed",
-    topics: ["Algebra", "Calculus", "Trigonometry", "Kinematics", "Statics"],
-    description: "This model paper includes five comprehensive questions covering algebra, calculus, trigonometry, kinematics, and statics. The two-hour paper emphasizes rigorous problem-solving, requiring students to demonstrate proficiency in mathematical proofs, vector analysis, and kinematic graphing techniques."
-  },
-  {
-    id: 2,
-    title: "Revision 2 Box",
-    sub: "Advanced Integration Systems",
-    duration: "Soon",
-    isLocked: true,
-    badge: "Upcoming",
-    topics: ["Calculus", "Differentiation", "Core Proofs"]
-  },
-  {
-    id: 3,
-    title: "Revision 3 Box",
-    sub: "Coplanar Forces & Statics",
-    duration: "Soon",
-    isLocked: true,
-    badge: "Upcoming",
-    topics: ["Applied Maths", "Coplanar Vectors", "Equilibrium"]
-  },
-  {
-    id: 4,
-    title: "Revision 4 Box",
-    sub: "Quadratic Equations Proofs",
-    duration: "Soon",
-    isLocked: true,
-    badge: "Upcoming",
-    topics: ["Pure Algebra", "Roots", "Factors"]
-  },
-  {
-    id: 5,
-    title: "Revision 5 Box",
-    sub: "Linear Motion & Kinematics",
-    duration: "Soon",
-    isLocked: true,
-    badge: "Upcoming",
-    topics: ["Kinematics", "Gravity", "Graphs"]
-  },
-  {
-    id: 6,
-    title: "Revision 6 Box",
-    sub: "Trigonometric Formulations",
-    duration: "Soon",
-    isLocked: true,
-    badge: "Upcoming",
-    topics: ["Trigonometry", "Identities", "Sine-Cosine"]
-  }
-];
 
 export default function App() {
   // Global States
