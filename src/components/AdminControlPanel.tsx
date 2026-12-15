@@ -14,7 +14,9 @@ type Course = {
   duration?: string;
   description?: string;
   video_id?: string | null;
-  pdf_url?: string | null;\n  resource_type?: string | null;\n  resource_url?: string | null;
+  pdf_url?: string | null;
+  resource_type?: string | null;
+  resource_url?: string | null;
   topics?: string[] | string | null;
 };
 type Student = {
