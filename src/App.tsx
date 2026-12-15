@@ -138,7 +138,11 @@ export default function App() {
             pdf_url: c.pdf_url || null,
             resource_type: c.resource_type || (c.pdf_url ? "pdf" : "video"),
             resource_url: c.resource_url || null,
-            thumbnail_url: c.thumbnail_url || null
+            thumbnail_url: c.thumbnail_url || null,
+            year: c.year || c.grade || null,
+            term: c.term || null,
+            category: c.category || null,
+            completed: c.completed || false
           }));
           setRevisionVideos(formatted);
         }
